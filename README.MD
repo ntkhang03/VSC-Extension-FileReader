@@ -1,136 +1,103 @@
-# 📂 File Reader Extension
+# 🌳 File Reader
 
-This Visual Studio Code extension provides context menu options to read files from folders or selected files.
+A VS Code extension that helps you quickly generate aggregated output from multiple files using custom templates, including a directory tree and file contents.
 
-## 🚀 Features
+## ✨ Key Features
 
-- Read files in a selected folder.
-- Read selected files/folders in the Explorer view.
-- Read files from a text selection in the editor.
-- Apply filters to include or exclude specific files.
-- View the directory structure in a tree format.
+- Generate output from selected files/folders in Explorer.
+- Support multi-selection.
+- Render directory tree using the `{{tree}}` placeholder.
+- Render each file using `{{path}}` and `{{content}}` placeholders.
+- Support `include` / `exclude` glob patterns for file filtering.
+- Option to render tree only (`renderContent: false`).
+- Option to trim shared parent path (`removeCommonPath`).
+- Output to editor or clipboard (`outputType`).
+- Built-in template manager UI (create/edit/delete/set default).
 
-## 🛠️ Installation
+## 🧩 Commands
 
-### From the Marketplace
+- `File Reader: Generate Template Content` (`fileReader.generate`)
+  - Available in Explorer context menu.
+  - Generates output from selected resources.
 
-1. Open the Extensions view by pressing `Ctrl+Shift+X`.
-2. Search for `File Reader` in the Extensions view search box or click [here](https://marketplace.visualstudio.com/items?itemName=ntkhang03.file-reader).
-3. Click on the Install button.
-4. Reload the window to enable the extension.
-
-### From a VSIX file
-
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/ntkhang03/VSC-Extension-FileReader
-   ```
-2. Navigate to the project directory:
-   ```sh
-   cd VSC-Extension-FileReader
-   ```
-3. Install dependencies:
-   ```sh
-   npm install
-   ```
-4. Package the extension:
-   ```sh
-   npm run package
-   ```
-5. Install the extension:
-   - Open the Extensions view by pressing `Ctrl+Shift+X`.
-   - Click on the `...` icon and choose `Install from VSIX...`.
-   - Select the generated `.vsix` file in the `out` directory.
-
-## 📋 Usage
-
-1. Open the folder containing the files you want to read in VS Code.
-
-- **Method 1:** `Right-click` on a `folder or file` in the Explorer context menu and click `Read selected files/folders`.
-- **Method 2:** Choose multiple files/folders in the Explorer, then `Right-click` on one of the selected files/folders and select `Read selected files/folders`.
-- **Method 3:** `Select text containing file paths`, then `Right-click` and choose `Read files from text selection`.
-
-2. (Optionally) select a filter to apply.
-3. The extension will read the files and display their contents in a new editor tab.
+- `File Reader: Manage Templates` (`fileReader.manageTemplates`)
+  - Opens the template management UI.
+  - Accessible from Command Palette.
 
 ## ⚙️ Configuration
 
-### Filters
+This extension uses the `fileReader` configuration namespace.
 
-You can define filters to include or exclude specific files. Add the following configuration in your VS Code settings:
-
-```json
-"fileReader.filters": [
+````json
+"fileReader.templates": [
   {
-    "name": "Example Filter",
-    "include": ["**/*.js"], // optional - filter to include files
-    "exclude": ["**/node_modules/**"], // optional - filter to exclude files
-    "removeCommonPath": true, // optional - remove common path from file path
-    "outputTemplate": "=====\n{{filePath}}\n=====\n{{content}}\n" // optional - custom output template for each file
+    "name": "Default",
+    "treeLayout": "Directory Structure:\n{{tree}}\n====================\n",
+    "fileLayout": "File: {{path}}\n```\n{{content}}\n```\n",
+    "renderContent": true,
+    "removeCommonPath": false,
+    "include": ["**/*"],
+    "exclude": ["**/node_modules/**"],
+    "outputType": "editor"
   }
-]
+],
+"fileReader.defaultTemplate": ""
+````
+
+### Template Field Reference
+
+- `name`: Template name.
+- `treeLayout`: Header/tree layout (uses `{{tree}}`).
+- `fileLayout`: Layout for each file block (uses `{{path}}`, `{{content}}`).
+- `include`: Glob patterns to include.
+- `exclude`: Glob patterns to exclude.
+- `outputType`: `editor` or `clipboard`.
+- `renderContent`: `true` to include file content, `false` for tree-only output.
+- `removeCommonPath`: Remove shared parent path from output paths.
+
+## 🚀 Quick Start
+
+1. Open your project folder in VS Code.
+2. In Explorer, select one or more files/folders.
+3. Right-click → select `File Reader: Generate Template Content`.
+4. If no default template is set, choose a template when prompted.
+5. Output is opened in a new editor tab or copied to clipboard based on `outputType`.
+
+## 🧪 Extension Development
+
+```bash
+npm install
+npm run build
 ```
 
-### Default Filter
+- Press `F5` in VS Code to run the Extension Development Host.
+- Use `npm run watch` for automatic rebuild during development.
 
-You can set a default filter to be applied when reading files. Add the following configuration in your VS Code settings:
+## 🗂️ Source Structure
 
-```json
-"fileReader.defaultFilter": "FILTER_NAME"
-```
-
-Make sure to replace `FILTER_NAME` with the name of the filter you want to use.
-
-## 📄 Example
-
-Here is an example of how the directory structure and file contents will be displayed:
-
-```
-Directory Structure:
-└── folder1/
-│   ├── file1.txt
-│   └── subfolder1/
-│       └── file2.txt
-└── folder2/
-│   ├── file3.txt
-│   └── subfolder2/
-│       ├── file4.txt
-│       └── file5.txt
-└── folder3/
-│   └── file1.txt
-└── file6.txt
-└── folder4/
-    └── dir/
-        └── test.txt
-
-================================================
-File: folder1/file1.txt
-================================================
-<file content>
-
-================================================
-File: folder1/subfolder1/file2.txt
-================================================
-<file content>
-
-...
+```text
+src/
+├── extension.ts
+├── types.ts
+├── core/
+│   ├── FileCollector.ts
+│   ├── Renderer.ts
+│   └── TreeBuilder.ts
+└── ui/
+    └── TemplateManagerUI.ts
 ```
 
 ## 📷 Screenshots
 
-- **Read selected files/folders**
-  ![Screenshot](/screenshots/read-multiple-files-folders.png)
+- Read selected files/folders  
+  ![Read selected files/folders](./screenshots/read-multiple-files-folders.png)
 
-- **Read files from text selection**
-  ![Screenshot](/screenshots/read-files-from-text-selection.png)
+- Read files from text selection  
+  ![Read files from text selection](./screenshots/read-files-from-text-selection.png)
 
-- **Example output**
-  ![Screenshot](/screenshots/example-output.png)
-
-## 🧑‍💻 Contributing
-
-Contributions are welcome! Please open an issue or submit a pull request.
+- Example output  
+  ![Example output](./screenshots/example-output.png)
 
 ## 📄 License
 
-This project is licensed under the MIT [License](LICENSE).
+MIT — see [LICENSE](LICENSE) for details.

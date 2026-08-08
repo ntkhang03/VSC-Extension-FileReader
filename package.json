@@ -1,76 +1,76 @@
 {
-	"name": "tree-template-pro",
-	"displayName": "Tree Template Pro",
-	"description": "Generate folder tree and file contents with custom templates",
-	"version": "1.0.0",
-	"engines": {
-		"vscode": "^1.80.0"
-	},
-	"categories": [
-		"Other"
-	],
-	"activationEvents": [],
-	"main": "./dist/extension.js",
-	"contributes": {
-		"commands": [
-			{
-				"command": "treeTemplate.generate",
-				"title": "Generate Template Content"
-			},
-			{
-				"command": "treeTemplate.manageTemplates",
-				"title": "Manage Templates"
-			}
-		],
-		"menus": {
-			"explorer/context": [
-				{
-					"command": "treeTemplate.generate",
-					"group": "navigation",
-					"when": "explorerResourceIsFolder || resourceExtname"
-				}
-			]
-		},
-		"configuration": {
-			"title": "Tree Template Config",
-			"properties": {
-				"treeTemplate.templates": {
-					"type": "array",
-					"default": [
-						{
-							"name": "Default Style",
-							"delimiter": "======",
-							"include": [
-								"**/*"
-							],
-							"exclude": [
-								"**/node_modules/**",
-								"**/dist/**",
-								".git/**"
-							],
-							"outputType": "editor"
-						}
-					],
-					"description": "List of custom templates"
-				},
-				"treeTemplate.defaultTemplate": {
-					"type": "string",
-					"default": "",
-					"description": "Default template name to use"
-				}
-			}
-		}
-	},
-	"scripts": {
-		"build": "tsc -p ./",
-		"watch": "tsc -watch -p ./"
-	},
-	"dependencies": {
-		"minimatch": "^10.2.4"
-	},
-	"devDependencies": {
-		"@types/node": "^25.5.0",
-		"@types/vscode": "^1.110.0",
-		"typescript": "^6.0.2"
-	}
+  "name": "file-reader",
+  "displayName": "File Reader",
+  "description": "Generate folder tree and file contents with custom templates",
+  "version": "2.0.0",
+  "engines": {
+    "vscode": "^1.110.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "fileReader.generate",
+        "title": "File Reader: Generate Template Content"
+      },
+      {
+        "command": "fileReader.manageTemplates",
+        "title": "File Reader: Manage Templates"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "fileReader.generate",
+          "group": "navigation",
+          "when": "explorerResourceIsFolder || resourceExtname"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Tree Template Config",
+      "properties": {
+        "fileReader.templates": {
+          "type": "array",
+          "default": [
+            {
+              "name": "Default",
+              "treeLayout": "Directory Structure:\n{{tree}}\n====================\n",
+              "fileLayout": "File: {{path}}\n```\n{{content}}\n```\n",
+              "renderContent": true,
+              "removeCommonPath": false,
+              "include": [
+                "**/*"
+              ],
+              "exclude": [
+                "**/node_modules/**"
+              ],
+              "outputType": "editor"
+            }
+          ]
+        },
+        "fileReader.defaultTemplate": {
+          "type": "string",
+          "default": "",
+          "description": "Default template name to use"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "dependencies": {
+    "minimatch": "^10.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "@types/vscode": "^1.110.0",
+    "typescript": "^6.0.2"
+  }
 }

@@ -2,32 +2,34 @@ import * as vscode from "vscode";
 import { Template } from "../types";
 
 export async function renderFinalContent(
-	files: vscode.Uri[],
-	template: Template,
-	treeStr: string,
+  files: vscode.Uri[],
+  template: Template,
+  treeStr: string,
+  outputPaths?: string[]
 ) {
-	let sections = [treeStr, "\n"];
+  // 1. Luôn render ph?n cây th? m?c
+  let output = template.treeLayout.replace("{{tree}}", treeStr);
 
-	for (const file of files) {
-		const contentBuffer = await vscode.workspace.fs.readFile(file);
-		const content = Buffer.from(contentBuffer).toString("utf8");
-		const relPath = vscode.workspace.asRelativePath(file, false);
+  // 2. Ch? render n?i dung file n?u tùy ch?n này ???c b?t
+  if (template.renderContent) {
+    for (const [index, file] of files.entries()) {
+      try {
+        const contentBuffer = await vscode.workspace.fs.readFile(file);
+        const content = new TextDecoder().decode(contentBuffer);
+        const relPath =
+          outputPaths?.[index] ?? vscode.workspace.asRelativePath(file, false);
 
-		let fileBlock = `\n${template.delimiter}\n`;
-		fileBlock +=
-			(template.pathWrap?.start || "") +
-			relPath +
-			(template.pathWrap?.end || "") +
-			"\n";
-		fileBlock += `${template.delimiter}\n`;
-		fileBlock +=
-			(template.contentWrap?.start || "") +
-			content +
-			(template.contentWrap?.end || "") +
-			"\n";
+        let fileBlock = template.fileLayout
+          .replace("{{path}}", relPath)
+          .replace("{{content}}", content);
 
-		sections.push(fileBlock);
-	}
+        output += "\n" + fileBlock + "\n";
+      } catch (e) {
+        // B? qua n?u file l?i ho?c không ??c ???c (file binary...)
+        continue;
+      }
+    }
+  }
 
-	return sections.join("\n");
+  return output;
 }
